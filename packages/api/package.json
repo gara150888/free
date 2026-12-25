@@ -1,0 +1,22 @@
+{
+  "name": "@free/api",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@free/auth": "workspace:*",
+    "@free/db": "workspace:*",
+    "@trpc/client": "catalog:",
+    "@trpc/server": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@free/config": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

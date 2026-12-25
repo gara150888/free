@@ -1,0 +1,3 @@
+{
+  "extends": "@free/config/tsconfig.base.json"
+}
