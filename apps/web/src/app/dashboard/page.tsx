@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 
 import { auth } from "../../services";
 import Dashboard from "./dashboard";
+import data from "./data.json";
 
 export default async function DashboardPage() {
   const session = await auth.api.getSession({
@@ -13,11 +14,5 @@ export default async function DashboardPage() {
     redirect("/login");
   }
 
-  return (
-    <div>
-      <h1>Dashboard</h1>
-      <p>Welcome {session.user.name}</p>
-      <Dashboard session={session} />
-    </div>
-  );
+  return <Dashboard session={session} data={data} />;
 }
