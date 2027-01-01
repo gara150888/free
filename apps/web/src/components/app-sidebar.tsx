@@ -39,25 +39,10 @@ const navigation = {
       icon: <LayoutDashboardIcon />,
     },
     {
-      title: "Lifecycle",
-      url: "#",
-      icon: <ListIcon />,
-    },
-    {
-      title: "Analytics",
-      url: "#",
-      icon: <ChartBarIcon />,
-    },
-    {
-      title: "Projects",
-      url: "#",
-      icon: <FolderIcon />,
-    },
-    {
-      title: "Team",
-      url: "#",
-      icon: <UsersIcon />,
-    },
+      title: "Search",
+      url: "/dashboard/search",
+      icon: <SearchIcon />,
+    }
   ],
   navSecondary: [
     {
@@ -69,11 +54,6 @@ const navigation = {
       title: "Get Help",
       url: "#",
       icon: <CircleHelpIcon />,
-    },
-    {
-      title: "Search",
-      url: "#",
-      icon: <SearchIcon />,
     },
   ],
   documents: [
@@ -121,7 +101,7 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={navigation.navMain} />
-        <NavDocuments items={navigation.documents} />
+        {/* <NavDocuments items={navigation.documents} /> */}
         <NavSecondary items={navigation.navSecondary} className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>
