@@ -14,7 +14,13 @@ import {
 } from "@free/ui/components/drawer";
 import { Separator } from "@free/ui/components/separator";
 import { useIsMobile } from "@free/ui/hooks/use-mobile";
-import { ExternalLinkIcon, PlayIcon } from "lucide-react";
+import {
+  BookmarkCheckIcon,
+  DownloadCloudIcon,
+  ExternalLinkIcon,
+  LoaderIcon,
+  Settings2Icon,
+} from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 
@@ -25,11 +31,17 @@ import {
   getTrailerUrl,
 } from "@/lib/anime-format";
 
+type DrawerAnime = AnimeSearchItem & { isSaved?: boolean };
+
 export function AnimeDetailDrawer({
   item,
+  isSaving = false,
+  onSave,
   onClose,
 }: {
-  item: AnimeSearchItem | null;
+  item: DrawerAnime | null;
+  isSaving?: boolean;
+  onSave?: (kitsuId: string) => void;
   onClose: () => void;
 }) {
   const isMobile = useIsMobile();
@@ -56,7 +68,15 @@ export function AnimeDetailDrawer({
             ) : null}
 
             <DrawerHeader className="gap-1.5 text-left">
-              <DrawerTitle className="text-xl">{item.title}</DrawerTitle>
+              <div className="flex items-center gap-2">
+                <DrawerTitle className="text-xl">{item.title}</DrawerTitle>
+                {item.isSaved ? (
+                  <Badge variant="secondary" className="gap-1 font-normal">
+                    <BookmarkCheckIcon className="size-3" />
+                    Saved
+                  </Badge>
+                ) : null}
+              </div>
               {item.japaneseTitle ? (
                 <DrawerDescription>{item.japaneseTitle}</DrawerDescription>
               ) : null}
@@ -141,15 +161,36 @@ export function AnimeDetailDrawer({
               ) : null}
             </div>
 
-            <DrawerFooter className="flex-row gap-2">
-              <Button
-                nativeButton={false}
-                className="flex-1"
-                render={<Link href={`/dashboard/anime/${encodeURIComponent(item.id)}` as Route} />}
-              >
-                <PlayIcon data-icon="inline-start" />
-                Watch now
-              </Button>
+            <DrawerFooter className="flex-row flex-wrap gap-2">
+              {onSave ? (
+                <Button
+                  type="button"
+                  className="flex-1"
+                  disabled={isSaving}
+                  onClick={() => onSave(item.id)}
+                >
+                  {isSaving ? (
+                    <LoaderIcon data-icon="inline-start" className="animate-spin" />
+                  ) : (
+                    <DownloadCloudIcon data-icon="inline-start" />
+                  )}
+                  {isSaving
+                    ? "Saving episodes..."
+                    : item.isSaved
+                      ? "Sync episodes"
+                      : "Save anime"}
+                </Button>
+              ) : null}
+              {item.isSaved ? (
+                <Button
+                  nativeButton={false}
+                  variant="outline"
+                  render={<Link href={`/dashboard/anime/${encodeURIComponent(item.id)}` as Route} />}
+                >
+                  <Settings2Icon data-icon="inline-start" />
+                  Sources
+                </Button>
+              ) : null}
               {item.youtubeVideoId ? (
                 <Button
                   nativeButton={false}
@@ -162,7 +203,7 @@ export function AnimeDetailDrawer({
                     />
                   }
                 >
-                  Watch trailer
+                  Trailer
                   <ExternalLinkIcon data-icon="inline-end" />
                 </Button>
               ) : null}

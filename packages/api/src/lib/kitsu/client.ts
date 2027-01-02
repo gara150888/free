@@ -90,3 +90,21 @@ async function fetchKitsuJson<T>(url: URL): Promise<T> {
     const { items, totalCount } = normalizeKitsuEpisodes(payload);
     return { items, totalCount, limit, offset };
   }
+
+  export async function fetchAllKitsuEpisodes(id: string, maxEpisodes = 1500) {
+    const pageSize = 20;
+    const collected = [];
+    let offset = 0;
+    let totalCount = 0;
+
+    while (offset < maxEpisodes) {
+      const page = await getKitsuAnimeEpisodes(id, pageSize, offset);
+      totalCount = page.totalCount;
+      if (page.items.length === 0) break;
+      collected.push(...page.items);
+      offset += page.items.length;
+      if (offset >= totalCount) break;
+    }
+
+    return { items: collected, totalCount };
+  }

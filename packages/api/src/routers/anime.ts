@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { protectedProcedure, router } from "../index";
+import { adminProcedure, router } from "../index";
 import {
   getKitsuAnimeById,
   getKitsuAnimeEpisodes,
@@ -44,17 +44,17 @@ const episodesInput = z.object({
 });
 
 export const animeRouter = router({
-  search: protectedProcedure
+  search: adminProcedure
     .input(searchInput)
     .query(({ input }) =>
       searchKitsuAnime(input.query, input.limit, input.offset, input.subtype),
     ),
 
-  byId: protectedProcedure
+  byId: adminProcedure
     .input(byIdInput)
     .query(({ input }) => getKitsuAnimeById(input.id)),
 
-  episodes: protectedProcedure
+  episodes: adminProcedure
     .input(episodesInput)
     .query(({ input }) => getKitsuAnimeEpisodes(input.id, input.limit, input.offset)),
 });

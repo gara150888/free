@@ -1,6 +1,7 @@
 "use client";
 
 import type { AnimeSearchItem, AnimeSubtype } from "@free/api/routers/anime";
+import { Badge } from "@free/ui/components/badge";
 import { Button } from "@free/ui/components/button";
 import {
   Empty,
@@ -11,11 +12,13 @@ import {
   EmptyTitle,
 } from "@free/ui/components/empty";
 import { Input } from "@free/ui/components/input";
-import { useQuery } from "@tanstack/react-query";
-import { SearchIcon, XIcon } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { BookmarkCheckIcon, DownloadCloudIcon, SearchIcon, XIcon } from "lucide-react";
 import * as React from "react";
+import { toast } from "sonner";
 
 import { PaginationBar } from "@/components/anime/pagination-bar";
+import { SubtypeFilter } from "@/components/anime/subtype-filter";
 import { useTRPC } from "@/utils/trpc";
 
 import { AnimeDetailDrawer } from "./components/anime-detail-drawer";
@@ -24,26 +27,20 @@ import { SearchSkeleton } from "./components/search-skeleton";
 
 const PAGE_SIZE = 10;
 const SUGGESTIONS = ["Black Clover", "Frieren", "Attack on Titan", "Death Note"];
-const SUBTYPE_FILTERS: Array<{ value: AnimeSubtype; label: string }> = [
-  { value: "TV", label: "TV" },
-  { value: "movie", label: "Movie" },
-  { value: "OVA", label: "OVA" },
-  { value: "ONA", label: "ONA" },
-  { value: "special", label: "Special" },
-  { value: "music", label: "Music" },
-  { value: "all", label: "All" },
-];
+
+type SearchResultWithSaved = AnimeSearchItem & { isSaved?: boolean };
 
 export default function AnimeSearch() {
   const trpc = useTRPC();
+  const queryClient = useQueryClient();
   const [inputValue, setInputValue] = React.useState("");
   const [submittedQuery, setSubmittedQuery] = React.useState("");
   const [subtype, setSubtype] = React.useState<AnimeSubtype>("TV");
   const [offset, setOffset] = React.useState(0);
-  const [selected, setSelected] = React.useState<AnimeSearchItem | null>(null);
+  const [selected, setSelected] = React.useState<SearchResultWithSaved | null>(null);
 
   const searchQuery = useQuery({
-    ...trpc.anime.search.queryOptions({
+    ...trpc.admin.kitsuSearch.queryOptions({
       query: submittedQuery,
       subtype,
       limit: PAGE_SIZE,
@@ -53,11 +50,25 @@ export default function AnimeSearch() {
     staleTime: 60_000,
   });
 
-  function handleSubtypeChange(next: AnimeSubtype) {
-    if (next === subtype) return;
-    setSubtype(next);
-    setOffset(0);
-  }
+  const saveMutation = useMutation({
+    ...trpc.admin.saveAnime.mutationOptions(),
+    onSuccess: async (result) => {
+      toast.success(
+        `Saved ${result.anime?.title ?? "anime"} with ${result.savedEpisodes} episodes.`,
+      );
+      setSelected((prev) => (prev ? { ...prev, isSaved: true } : prev));
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: trpc.admin.kitsuSearch.queryKey() }),
+        queryClient.invalidateQueries({ queryKey: trpc.admin.listAnime.queryKey() }),
+        queryClient.invalidateQueries({ queryKey: trpc.admin.stats.queryKey() }),
+        queryClient.invalidateQueries({ queryKey: trpc.catalog.list.queryKey() }),
+        queryClient.invalidateQueries({ queryKey: trpc.catalog.search.queryKey() }),
+      ]);
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
 
   function runSearch(raw: string) {
     const trimmed = raw.trim();
@@ -65,6 +76,12 @@ export default function AnimeSearch() {
     setInputValue(trimmed);
     setOffset(0);
     setSubmittedQuery(trimmed);
+  }
+
+  function handleSubtypeChange(next: AnimeSubtype) {
+    if (next === subtype) return;
+    setSubtype(next);
+    setOffset(0);
   }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -85,10 +102,10 @@ export default function AnimeSearch() {
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-6 lg:px-6 lg:py-8">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Anime search</h1>
+      <div className="flex flex-col gap-1.5">
+        <h1 className="text-2xl font-semibold tracking-tight">Import from Kitsu</h1>
         <p className="max-w-[65ch] text-sm text-muted-foreground">
-          Look up titles from Kitsu with ratings, episode counts, and categories.
+          Search Kitsu and save titles with their episodes into your database. Saved titles appear on the public home and search pages.
         </p>
       </div>
 
@@ -99,8 +116,8 @@ export default function AnimeSearch() {
             type="search"
             value={inputValue}
             onChange={(event) => setInputValue(event.target.value)}
-            placeholder="Search by anime title"
-            aria-label="Search by anime title"
+            placeholder="Search Kitsu by anime title"
+            aria-label="Search Kitsu by anime title"
             className="h-10 pl-9 pr-9"
           />
           {inputValue ? (
@@ -119,37 +136,17 @@ export default function AnimeSearch() {
         </Button>
       </form>
 
-      <div
-        role="group"
-        aria-label="Filter by type"
-        className="flex flex-wrap items-center gap-1.5"
-      >
-        {SUBTYPE_FILTERS.map((filter) => {
-          const isActive = subtype === filter.value;
-          return (
-            <Button
-              key={filter.value}
-              type="button"
-              size="sm"
-              variant={isActive ? "default" : "outline"}
-              aria-pressed={isActive}
-              onClick={() => handleSubtypeChange(filter.value)}
-            >
-              {filter.label}
-            </Button>
-          );
-        })}
-      </div>
+      <SubtypeFilter value={subtype} onChange={handleSubtypeChange} />
 
       {!submittedQuery ? (
         <Empty className="py-16">
           <EmptyHeader>
             <EmptyMedia variant="icon">
-              <SearchIcon />
+              <DownloadCloudIcon />
             </EmptyMedia>
             <EmptyTitle>Start with a title</EmptyTitle>
             <EmptyDescription>
-              Type an anime name above or pick one of these examples to see results.
+              Search Kitsu above or pick an example to preview and save it to your catalog.
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent className="flex-row flex-wrap justify-center gap-2">
@@ -185,8 +182,7 @@ export default function AnimeSearch() {
             <EmptyTitle>No matching titles</EmptyTitle>
             <EmptyDescription>
               Nothing came back for &ldquo;{submittedQuery}&rdquo;
-              {subtype !== "all" ? ` in ${subtype}` : ""}. Try{" "}
-              {subtype !== "all" ? "switching to All types or a shorter title." : "a shorter title or alternate spelling."}
+              {subtype !== "all" ? ` in ${subtype}` : ""}.
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent className="flex-row gap-2">
@@ -212,7 +208,18 @@ export default function AnimeSearch() {
 
           <div className="divide-y divide-border">
             {items.map((item) => (
-              <AnimeRow key={item.id} item={item} onSelect={setSelected} />
+              <div key={item.id} className="relative">
+                <AnimeRow item={item} onSelect={() => setSelected(item)} />
+                {item.isSaved ? (
+                  <Badge
+                    variant="secondary"
+                    className="pointer-events-none absolute right-2 top-5 gap-1 font-normal"
+                  >
+                    <BookmarkCheckIcon className="size-3" />
+                    Saved
+                  </Badge>
+                ) : null}
+              </div>
             ))}
           </div>
 
@@ -226,7 +233,12 @@ export default function AnimeSearch() {
         </div>
       )}
 
-      <AnimeDetailDrawer item={selected} onClose={() => setSelected(null)} />
+      <AnimeDetailDrawer
+        item={selected}
+        isSaving={saveMutation.isPending}
+        onSave={(kitsuId) => saveMutation.mutate({ kitsuId })}
+        onClose={() => setSelected(null)}
+      />
     </div>
   );
 }

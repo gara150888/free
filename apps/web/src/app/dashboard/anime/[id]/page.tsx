@@ -11,7 +11,7 @@ export default async function AnimeEpisodesPage({
 
   return (
     <>
-      <SiteHeader title="Episodes" />
+      <SiteHeader title="Manage Sources" />
       <EpisodesView animeId={id} />
     </>
   );
