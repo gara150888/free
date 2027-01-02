@@ -10,23 +10,15 @@ import {
   SidebarMenuItem,
 } from "@free/ui/components/sidebar";
 import {
-  ChartBarIcon,
-  CircleHelpIcon,
   CommandIcon,
-  DatabaseIcon,
-  FileChartColumnIcon,
-  FileIcon,
-  FolderIcon,
+  DownloadCloudIcon,
+  GlobeIcon,
   LayoutDashboardIcon,
-  ListIcon,
-  SearchIcon,
-  Settings2Icon,
-  UsersIcon,
+  LibraryIcon,
 } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
-import { NavDocuments } from "@/components/nav-documents";
 import { NavMain } from "@/components/nav-main";
 import { NavSecondary } from "@/components/nav-secondary";
 import { NavUser } from "@/components/nav-user";
@@ -39,38 +31,21 @@ const navigation = {
       icon: <LayoutDashboardIcon />,
     },
     {
-      title: "Search",
+      title: "Saved Anime",
+      url: "/dashboard/anime",
+      icon: <LibraryIcon />,
+    },
+    {
+      title: "Import Anime",
       url: "/dashboard/search",
-      icon: <SearchIcon />,
-    }
+      icon: <DownloadCloudIcon />,
+    },
   ],
   navSecondary: [
     {
-      title: "Settings",
-      url: "#",
-      icon: <Settings2Icon />,
-    },
-    {
-      title: "Get Help",
-      url: "#",
-      icon: <CircleHelpIcon />,
-    },
-  ],
-  documents: [
-    {
-      name: "Data Library",
-      url: "#",
-      icon: <DatabaseIcon />,
-    },
-    {
-      name: "Reports",
-      url: "#",
-      icon: <FileChartColumnIcon />,
-    },
-    {
-      name: "Word Assistant",
-      url: "#",
-      icon: <FileIcon />,
+      title: "Public Site",
+      url: "/",
+      icon: <GlobeIcon />,
     },
   ],
 };
@@ -101,7 +76,6 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={navigation.navMain} />
-        {/* <NavDocuments items={navigation.documents} /> */}
         <NavSecondary items={navigation.navSecondary} className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>

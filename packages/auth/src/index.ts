@@ -15,6 +15,16 @@ export function createAuth(env: AuthConfig, database: Database) {
       provider: "pg",
       schema,
     }),
+    user: {
+      additionalFields: {
+        role: {
+          type: "string",
+          required: false,
+          defaultValue: "user",
+          input: false,
+        },
+      },
+    },
     trustedOrigins: [env.BETTER_AUTH_URL],
     emailAndPassword: { enabled: true },
     secret: env.BETTER_AUTH_SECRET,
